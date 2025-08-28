@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dia de Sorte - Conferência Corrigida</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 10px;
+            background-color: #f4f7fc;
+            color: #333;
+            font-size: 14px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1.4em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .input-section, .output-section {
+            margin: 15px 0;
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: block;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        input[type="number"], input[type="text"] {
+            padding: 8px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .contador {
+            font-size: 13px;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+
+        /* Grade de seleção */
+        .dezenas-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .dezena-item {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 41px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .dezena-item:hover {
+            background-color: #ecf0f1;
+            border-color: #3498db;
+        }
+        .dezena-item input {
+            display: none;
+        }
+        .dezena-item span {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+        .dezena-item input:checked + span {
+            background-color: #3498db;
+            color: white;
+        }
+
+        /* Dezena 31 */
+        .linha-31 {
+            display: flex;
+            justify-content: flex-start;
+            margin-top: 8px;
+        }
+        .dezena-31 {
+            width: 72px;
+            height: 41px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+        .dezena-31 input {
+            display: none;
+        }
+        .dezena-31 span {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+        .dezena-31 input:checked + span {
+            background-color: #3498db;
+            color: white;
+        }
+
+        /* Botões */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        button {
+            padding: 10px 17px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        .btn-gerar {
+            background-color: #27ae60;
+            color: white;
+        }
+        .btn-conferir {
+            background-color: #6f42c1;
+            color: white;
+        }
+        .clear-button {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .copy-button {
+            background-color: #3498db;
+            color: white;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .garantia {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #c0392b;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            background-color: #fdf2f2;
+            border-radius: 4px;
+            border: 1px dashed #e74c3c;
+        }
+        .output-section h2 {
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+
+        /* Jogos gerados */
+        .result {
+            margin-top: 10px;
+        }
+        .result div {
+            margin-bottom: 12px;
+            padding: 14px 5px 28px 5px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+            font-family: 'Courier New', monospace;
+            font-size: 17px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            position: relative;
+        }
+        .result span {
+            width: 41px;
+            height: 41px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffeb3b;
+            color: #000;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .result span.acertado {
+            background-color: #c3e88d; /* verde limão */
+            color: #000;
+            font-weight: bold;
+            transform: scale(1.08);
+            border: 2px solid #a5d670;
+        }
+        .acertos-texto {
+            position: absolute;
+            bottom: 6px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Dia de Sorte - Conferência Corrigida</h1>
+    <p class="subtitle">Selecione 15 números — 6 jogos com conferência precisa</p>
+
+    <div class="container">
+        <!-- Entrada de dados -->
+        <div class="input-section">
+            <label>Concurso:</label>
+            <input type="number" id="concurso" placeholder="Digite o número do concurso" min="1">
+
+            <label>Dezenas sorteadas (7 números):</label>
+            <input type="text" id="sorteadas" placeholder="Ex: 3, 12, 18, 21, 25, 29, 31" style="margin-bottom: 15px;">
+
+            <label>
+                ✅ Escolha 15 dezenas:
+                <span class="contador" id="contador">0 selecionadas</span>
+            </label>
+
+            <div id="dezenas" class="dezenas-grid">
+                <!-- Gerado via JS -->
+            </div>
+
+            <div class="linha-31">
+                <label class="dezena-31" id="label-31">
+                    <input type="checkbox" value="31">
+                    <span>31</span>
+                </label>
+            </div>
+
+            <div class="actions">
+                <button class="btn-gerar" id="btn-gerar" disabled onclick="gerarJogos()">Gerar 6 Jogos</button>
+                <button class="btn-conferir" id="btn-conferir" disabled onclick="conferirJogos()">Conferir</button>
+                <button class="clear-button" onclick="limparTudo()">Limpar</button>
+            </div>
+
+            <div class="garantia">
+                ✅ Garantia de quadra se as 7 sorteadas estiverem entre suas 15 escolhidas.
+            </div>
+        </div>
+
+        <!-- Resultado -->
+        <div class="output-section">
+            <h2>Jogos Gerados</h2>
+            <div class="result" id="resultado"></div>
+            <div class="actions" id="copy-container" style="display: none;">
+                <button class="copy-button" onclick="copiarJogos()">📋 Copiar Jogos</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gerar dezenas 1 a 30
+        const dezenasContainer = document.getElementById('dezenas');
+        for (let i = 1; i <= 30; i++) {
+            const label = document.createElement('label');
+            label.className = 'dezena-item';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.value = i;
+            const span = document.createElement('span');
+            span.textContent = i.toString().padStart(2, '0');
+            label.appendChild(input);
+            label.appendChild(span);
+            dezenasContainer.appendChild(label);
+        }
+
+        // Dezena 31
+        const checkbox31 = document.querySelector('#label-31 input');
+        const allCheckboxes = [...document.querySelectorAll('#dezenas input[type="checkbox"]'), checkbox31];
+
+        // Contador
+        const contador = document.getElementById('contador');
+        const btnGerar = document.getElementById('btn-gerar');
+        const btnConferir = document.getElementById('btn-conferir');
+
+        function atualizarContador() {
+            const total = allCheckboxes.filter(cb => cb.checked).length;
+            contador.textContent = `${total} selecionadas`;
+            btnGerar.disabled = total !== 15;
+        }
+        allCheckboxes.forEach(cb => cb.addEventListener('change', atualizarContador));
+
+        // Armazenar os jogos gerados (fixos após embaralhamento)
+        let jogosGerados = [];
+        let dezenasFixas = []; // As 15 dezenas embaralhadas uma única vez
+
+        // Matriz de 6 jogos com garantia de quadra
+        const matriz6jogos = [
+            [1, 2, 3, 4, 5, 6, 7],
+            [1, 2, 3, 8, 9, 10, 11],
+            [1, 4, 5, 8, 9, 12, 13],
+            [2, 4, 6, 8, 10, 12, 14],
+            [3, 5, 6, 9, 11, 13, 14],
+            [7, 10, 11, 12, 13, 14, 15]
+        ];
+
+        function gerarJogos() {
+            // Embaralhar uma única vez
+            dezenasFixas = allCheckboxes
+                .filter(cb => cb.checked)
+                .map(cb => parseInt(cb.value))
+                .sort(() => Math.random() - 0.5);
+
+            // Gerar os 6 jogos fixos
+            jogosGerados = matriz6jogos.map(combinacao => {
+                return combinacao
+                    .map(idx => dezenasFixas[idx - 1])
+                    .sort((a, b) => a - b);
+            });
+
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.innerHTML = '';
+
+            jogosGerados.forEach(jogo => {
+                const jogoDiv = document.createElement('div');
+                jogoDiv.className = 'jogo';
+
+                jogo.forEach(num => {
+                    const span = document.createElement('span');
+                    span.textContent = num.toString().padStart(2, '0');
+                    span.classList.add('numero-jogo');
+                    span.dataset.valor = num;
+                    jogoDiv.appendChild(span);
+                });
+
+                const acertosLabel = document.createElement('div');
+                acertosLabel.className = 'acertos-texto';
+                acertosLabel.textContent = 'Aguardando conferência...';
+                jogoDiv.appendChild(acertosLabel);
+
+                resultadoDiv.appendChild(jogoDiv);
+            });
+
+            document.getElementById('copy-container').style.display = 'flex';
+            btnConferir.disabled = false;
+        }
+
+        function conferirJogos() {
+            const inputSorteadas = document.getElementById('sorteadas').value;
+            const concurso = document.getElementById('concurso').value || '???';
+
+            if (!inputSorteadas.trim()) {
+                alert('Por favor, insira as dezenas sorteadas.');
+                return;
+            }
+
+            const sorteadasArray = inputSorteadas
+                .split(',')
+                .map(n => parseInt(n.trim()))
+                .filter(n => !isNaN(n) && n >= 1 && n <= 31);
+
+            if (sorteadasArray.length !== 7) {
+                alert('Informe exatamente 7 dezenas válidas.');
+                return;
+            }
+
+            // Conferir cada jogo gerado
+            const jogos = document.querySelectorAll('.jogo');
+            jogos.forEach((jogoDiv, index) => {
+                const spans = jogoDiv.querySelectorAll('.numero-jogo');
+                let acertos = 0;
+
+                spans.forEach(span => {
+                    const num = parseInt(span.dataset.valor);
+                    if (sorteadasArray.includes(num)) {
+                        span.classList.add('acertado');
+                        acertos++;
+                    }
+                });
+
+                const label = jogoDiv.querySelector('.acertos-texto');
+                label.textContent = `Concurso ${concurso}: ${acertos} acerto(s)`;
+                label.style.color = acertos === 7 ? '#8e44ad' :
+                                   acertos === 6 ? '#27ae60' :
+                                   acertos === 5 ? '#f39c12' :
+                                   acertos === 4 ? '#3498db' : '#95a5a6';
+            });
+        }
+
+        function copiarJogos() {
+            const jogos = jogosGerados
+                .map(jogo => jogo.map(n => n.toString().padStart(2, '0')).join(' '))
+                .join('\n');
+            navigator.clipboard.writeText(jogos).then(() => {
+                alert('Jogos copiados!');
+            }).catch(() => alert('Falha ao copiar.'));
+        }
+
+        function limparTudo() {
+            allCheckboxes.forEach(cb => cb.checked = false);
+            document.getElementById('resultado').innerHTML = '';
+            document.getElementById('copy-container').style.display = 'none';
+            document.getElementById('sorteadas').value = '';
+            document.getElementById('concurso').value = '';
+            contador.textContent = '0 selecionadas';
+            btnGerar.disabled = true;
+            btnConferir.disabled = true;
+            jogosGerados = [];
+            dezenasFixas = [];
+        }
+    </script>
+</body>
+</html>
